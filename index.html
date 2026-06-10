@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Prepo | The Ultimate Modern Bookstore</title>
+   <style>
+       /* Base Setup & Animated Background */
+       body {
+           margin: 0;
+           padding: 0;
+           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+           background-color: #FFE5EC;
+           color: #2B2D42;
+           overflow-x: hidden;
+           position: relative;
+           min-height: 100vh;
+           padding-bottom: 70px;
+       }
+       /* Background Animation */
+       .bubble-wrapper {
+           position: fixed;
+           top: 0; left: 0; width: 100%; height: 100%;
+           overflow: hidden; pointer-events: none; z-index: 0;
+       }
+       .bubble {
+           position: absolute; bottom: -100px;
+           background: rgba(255, 255, 255, 0.45);
+           border-radius: 50%;
+           box-shadow: inset 0 20px 30px rgba(255, 255, 255, 0.3), 0 4px 10px rgba(0, 0, 0, 0.05);
+           animation: floatUp 12s infinite linear;
+       }
+       .floating-book {
+           position: absolute; bottom: -100px;
+           font-size: 24px;
+           filter: drop-shadow(0 8px 10px rgba(0,0,0,0.15));
+           animation: floatUp 10s infinite linear;
+       }
+       @keyframes floatUp {
+           0% { transform: translateY(0) scale(0.3) rotate(0deg); opacity: 0; }
+           10% { opacity: 0.8; }
+           90% { opacity: 0.6; }
+           100% { transform: translateY(-120vh) scale(1.1) rotate(360deg); opacity: 0; }
+       }
+       /* App Containers */
+       .page-view { position: relative; z-index: 1; }
+       .back-btn {
+           background: none; border: none; font-size: 24px; cursor: pointer; color: #2B2D42; display: flex; align-items: center; margin-bottom: 15px; font-weight: bold;
+       }
+
+       /* PREPO BRAND LOGO (Hands Holding Standing Book) */
+       .prepo-brand-logo {
+           display: flex;
+           align-items: center;
+           gap: 10px;
+           cursor: pointer;
+       }
+       .brand-svg {
+           width: 60px;
+           height: 60px;
+           filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+       }
+       .brand-title-text {
+           font-size: 26px;
+           font-weight: 800;
+           letter-spacing: -0.5px;
+           color: #2B2D42;
+       }
+
+       /* MODIFIED PROFILE LOGO (White Background, Ash Person Shadow) */
+       .profile-header-trigger {
+           width: 42px;
+           height: 42px;
+           border-radius: 50%;
+           background: #FFFFFF; 
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           cursor: pointer;
+           box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+           border: 2px solid #E2E8F0;
+           transition: transform 0.2s;
+       }
+       .profile-header-trigger:hover { transform: scale(1.08); }
+       
+       .profile-svg-icon {
+           width: 26px;
+           height: 26px;
+           fill: #718096; /* Ash Color Shadow */
+       }
+
+       /* LOGIN SCREEN (Baby Pink) */
+       .login-bg {
+           background-color: #FFF0F3 !important;
+           min-height: 100vh; display: flex; justify-content: center; align-items: center;
+       }
+       .login-card {
+           background-color: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
+           padding: 35px; border-radius: 16px; box-shadow: 0 8px 32px rgba(244, 143, 177, 0.25); width: 100%; max-width: 380px; text-align: center;
+       }
+       .input-group { text-align: left; margin-bottom: 15px; }
+       .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+       .input-group input, .input-group textarea {
+           width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 14px; outline: none;
+       }
+       .optional-tag { font-size: 11px; color: #A0AEC0; font-weight: normal; margin-left: 4px; }
+       
+       .btn-primary {
+           width: 100%; padding: 13px; background-color: #2B2D42; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: 0.2s;
+       }
+       .btn-primary:hover { background-color: #4A4E69; }
+
+       /* STOREFRONT */
+       .main-storefront { padding: 20px; max-width: 1200px; margin: 0 auto; }
+       header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 20px; border-bottom: 1px solid rgba(0,0,0,0.1); }
+       .search-wrapper { flex-grow: 1; max-width: 450px; margin: 0 20px; }
+       .search-input { width: 100%; padding: 11px 18px; border: 1px solid #ccc; border-radius: 25px; outline: none; font-size: 14px; box-sizing: border-box; }
+       
+       .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 25px; margin-top: 20px; }
+       .product-card {
+           background-color: #fff; padding: 15px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); text-align: center; display: flex; flex-direction: column; transition: transform 0.2s;
+       }
+       .product-card:hover { transform: translateY(-4px); }
+       .img-container { width: 100%; height: 280px; overflow: hidden; border-radius: 6px; margin-bottom: 12px; background-color: #eaeaea; }
+       .img-container img { width: 100%; height: 100%; object-fit: cover; }
+       .product-card h3 { font-size: 15px; margin: 5px 0; color: #2B2D42; height: 40px; overflow: hidden; }
+       .product-card .author { font-style: italic; color: #666; font-size: 12px; margin-bottom: 8px; }
+       .product-card .price { font-weight: bold; font-size: 16px; color: #c94a65; margin-bottom: 12px; }
+       
+       /* CHECKOUT VIEW */
+       .pastel-blue-view { background-color: #E0F2FE !important; min-height: 100vh; padding: 20px; }
+       .checkout-box { max-width: 550px; margin: 20px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+       .payment-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 15px 0 25px; }
+       .payment-label { display: flex; align-items: center; padding: 12px; border: 1px solid #ccc; border-radius: 8px; cursor: pointer; font-weight: 500; }
+       .payment-label input { margin-right: 8px; }
+
+       /* ACCOUNT VAULT VIEW (Pastel Green) */
+       .pastel-green-view { background-color: #E8F5E9 !important; min-height: 100vh; padding: 20px; }
+       .profile-avatar-large {
+           width: 90px; height: 90px; border-radius: 50%; background: #FFFFFF;
+           display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;
+           box-shadow: 0 4px 12px rgba(0,0,0,0.08); border: 3px solid #E2E8F0;
+       }
+       .profile-avatar-large .profile-svg-icon { width: 50px; height: 50px; }
+       .data-row {
+           display: flex; justify-content: space-between; padding: 14px; border-bottom: 1px solid #e0e0e0; font-size: 15px; text-align: left;
+       }
+       .data-row strong { color: #2e7d32; min-width: 140px; }
+       .data-row span { color: #333; font-weight: 500; text-align: right; word-break: break-word; }
+
+       /* REWARDS & TRACKING TIMELINE */
+       .reward-popup { background: #f0fdf4; border: 2px dashed #10B981; padding: 20px; border-radius: 12px; margin: 20px 0; text-align: center; }
+       .coupon-code { display: inline-block; background: #FEF3C7; border: 2px dashed #D97706; padding: 8px 20px; border-radius: 6px; font-weight: bold; font-size: 18px; color: #B45309; margin-top: 10px; }
+       .roadmap { display: flex; justify-content: space-between; position: relative; margin: 35px 0; }
+       .roadmap::before { content: ''; position: absolute; top: 15px; left: 30px; right: 30px; height: 4px; background: #cbd5e1; z-index: 1; }
+       .step { position: relative; z-index: 2; text-align: center; flex: 1; }
+       .circle { width: 32px; height: 32px; background: #cbd5e1; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; color: #fff; font-weight: bold; }
+       .step.active .circle { background: #10B981; }
+       .step.current .circle { background: #3B82F6; }
+       .step-label { font-size: 12px; font-weight: 600; color: #64748b; }
+       
+       /* STICKY BOTTOM NAVIGATION */
+       .bottom-nav {
+           position: fixed; bottom: 0; left: 0; width: 100%; height: 60px; background-color: #ffffff;
+           box-shadow: 0 -4px 10px rgba(0,0,0,0.08); display: flex; justify-content: space-around; align-items: center; z-index: 100;
+       }
+       .nav-item { background: none; border: none; display: flex; flex-direction: column; align-items: center; color: #64748b; cursor: pointer; font-size: 11px; font-weight: 600; }
+       .nav-item .icon { font-size: 20px; margin-bottom: 2px; }
+       .nav-item.active { color: #2B2D42; }
+   </style>
+</head>
+<body>
+
+   <!-- Reusable Ash Shadow Profile Icon Definition -->
+   <svg style="display: none;">
+       <g id="ash-shadow-profile">
+           <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+       </g>
+   </svg>
+
+   <!-- Reusable Group Hands Holding Standing Book Logo Definition -->
+   <template id="prepo-group-hands-logo">
+       <svg viewBox="0 0 100 100" class="brand-svg">
+           <!-- Standing Book slightly above hands in center -->
+           <g transform="translate(0, -5)">
+               <rect x="38" y="20" width="24" height="34" rx="2" fill="#3B82F6" filter="drop-shadow(0 3px 5px rgba(0,0,0,0.2))"/>
+               <rect x="41" y="20" width="3" height="34" fill="#60A5FA"/>
+               <line x1="48" y1="27" x2="56" y2="27" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+               <line x1="48" y1="34" x2="56" y2="34" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+               <line x1="48" y1="41" x2="54" y2="41" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+           </g>
+           <!-- Colorful Group of Hands reaching up/holding -->
+           <!-- Hand 1: Indigo Left -->
+           <path d="M22 75 C 28 62, 38 58, 42 56 L 40 62 L 35 68 Z" fill="#4C51BF" opacity="0.9"/>
+           <!-- Hand 2: Green Mid-Left -->
+           <path d="M32 80 C 36 64, 42 55, 45 54 L 46 62 L 40 72 Z" fill="#48BB78" opacity="0.9"/>
+           <!-- Hand 3: Orange Center -->
+           <path d="M48 85 C 48 65, 49 54, 50 54 L 53 62 L 52 75 Z" fill="#ED8936" opacity="0.9"/>
+           <!-- Hand 4: Purple Mid-Right -->
+           <path d="M66 80 C 62 64, 56 55, 53 54 L 53 62 L 58 72 Z" fill="#9F7AEA" opacity="0.9"/>
+           <!-- Hand 5: Red Right -->
+           <path d="M76 75 C 70 62, 60 58, 56 56 L 58 62 L 63 68 Z" fill="#F56565" opacity="0.9"/>
+       </svg>
+   </template>
+
+   <!-- Background Canvas Sandbox -->
+   <div class="bubble-wrapper" id="bubble-bg"></div>
+
+   <!-- LOGIN SYSTEM LAYOUT (Baby Pink Background) -->
+   <div id="view-login" class="page-view login-bg">
+       <div class="login-card">
+           <div id="login-brand-logo" style="display: flex; justify-content: center; margin-bottom: 15px;"></div>
+           <h2>Welcome to Prepo</h2>
+           <p>Sign in to configure account profile details</p>
+           <form id="login-form">
+               <div class="input-group">
+                   <label>Full Name</label>
+                   <input type="text" id="username" placeholder="Enter your name" required>
+               </div>
+               <div class="input-group">
+                   <label>Mobile Number</label>
+                   <input type="tel" id="mobile" placeholder="Enter 10-digit number" pattern="[0-9]{10}" required>
+               </div>
+               <div class="input-group">
+                   <label>Permanent Address</label>
+                   <input type="text" id="perm-address" placeholder="Flat/House No, City, State" required>
+               </div>
+               <div class="input-group">
+                   <label>Date of Birth <span class="optional-tag">(Optional)</span></label>
+                   <input type="date" id="dob">
+               </div>
+               <button type="submit" class="btn-primary">Enter Store</button>
+           </form>
+       </div>
+   </div>
+
+   <!-- MAIN STOREFRONT VIEW -->
+   <div id="view-home" class="page-view main-storefront" style="display: none;">
+       <header>
+           <div class="prepo-brand-logo" onclick="navigateTo('view-home')">
+               <div id="header-brand-logo"></div>
+               <span class="brand-title-text">Prepo</span>
+           </div>
+           <div class="search-wrapper">
+               <input type="text" id="search-bar" class="search-input" placeholder="🔍 Search among our library items...">
+           </div>
+           <!-- White Background Profile Trigger Box with Ash Shadow Icon -->
+           <div class="profile-header-trigger" onclick="navigateTo('view-account')" title="View Account Profile">
+               <svg class="profile-svg-icon" viewBox="0 0 24 24"><use href="#ash-shadow-profile"/></svg>
+           </div>
+       </header>
+       <section class="hero" style="margin-top: 20px;">
+           <h1 id="welcome-heading">Hi, Guest!</h1>
+           <p>Lively ecosystem layout loaded with exactly 20 classic & fresh modern literary works.</p>
+       </section>
+       <section>
+           <h2>Books Showcase</h2>
+           <div class="products-grid" id="book-grid"></div>
+       </section>
+   </div>
+
+   <!-- USER ACCOUNT PROFILE (Pastel Green Background) -->
+   <div id="view-account" class="page-view pastel-green-view" style="display: none;">
+       <div class="checkout-box" style="max-width:600px;">
+           <button class="back-btn" onclick="navigateTo('view-home')">← Back to Store</button>
+           
+           <div class="profile-avatar-large">
+               <svg class="profile-svg-icon" viewBox="0 0 24 24"><use href="#ash-shadow-profile"/></svg>
+           </div>
+           <h2 style="text-align:center; margin-bottom:5px; color:#1b5e20;">User Account Vault</h2>
+           <p style="text-align:center; color:#4caf50; font-size:14px; margin-top:0; margin-bottom:25px;">Your active identity configurations and logistics payload fields</p>
+           
+           <div style="background: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+               <div class="data-row">
+                   <strong>Account Name</strong>
+                   <span id="profile-card-name">-</span>
+               </div>
+               <div class="data-row">
+                   <strong>Mobile Link</strong>
+                   <span id="profile-card-phone">-</span>
+               </div>
+               <div class="data-row">
+                   <strong>Permanent Address</strong>
+                   <span id="profile-card-address">-</span>
+               </div>
+               <div class="data-row" style="border-bottom: none;">
+                   <strong>Date of Birth</strong>
+                   <span id="profile-card-dob" style="color: #718096; font-style: italic;">Not Provided</span>
+               </div>
+           </div>
+
+           <button class="btn-primary" style="background-color:#2e7d32; margin-top:30px;" onclick="location.reload()">Log Out Account</button>
+       </div>
+   </div>
+
+   <!-- CHECKOUT VIEW -->
+   <div id="view-checkout" class="page-view pastel-blue-view" style="display: none;">
+       <div class="checkout-box">
+           <button class="back-btn" onclick="navigateTo('view-home')">← Go Back</button>
+           <h2>Complete Shipping & Payment</h2>
+           <div id="checkout-summary" style="background:#f3f4f6; padding:12px; border-radius:6px; margin-bottom:15px; font-weight:600;"></div>
+           
+           <form id="checkout-form">
+               <div class="input-group">
+                   <label>Delivery Address</label>
+                   <textarea id="address" rows="3" required></textarea>
+               </div>
+               <div class="input-group">
+                   <label>Pincode</label>
+                   <input type="text" id="pincode" pattern="[0-9]{6}" placeholder="6-digit postal code" required>
+               </div>
+               <label style="font-size:13px; font-weight:600;">Payment Framework Options</label>
+               <div class="payment-options">
+                   <label class="payment-label"><input type="radio" name="pay" checked> Cash on Delivery</label>
+                   <label class="payment-label"><input type="radio" name="pay"> UPI Interface</label>
+               </div>
+               <button type="submit" class="btn-primary" style="background-color:#3B82F6;">Authorize Order</button>
+           </form>
+       </div>
+   </div>
+
+   <!-- TRACKING VIEW -->
+   <div id="view-tracking" class="page-view main-storefront" style="display: none; max-width:600px;">
+       <button class="back-btn" onclick="navigateTo('view-home')">← Home Store</button>
+       <div style="background:white; padding:30px; border-radius:12px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.05);">
+           <h2 style="color:#10B981; margin-top:0;">Order Dispatched Stack!</h2>
+           <p>Tracking ID: <strong id="track-order-id" style="background:#2B2D42; color:white; padding:3px 10px; border-radius:12px;">#PRP-00000</strong></p>
+           <div id="instant-reward-zone"></div>
+           <div class="roadmap">
+               <div class="step active"><div class="circle">✓</div><div class="step-label">Ordered</div></div>
+               <div class="step current"><div class="circle">2</div><div class="step-label">Packed</div></div>
+               <div class="step"><div class="circle">3</div><div class="step-label">Shipped</div></div>
+           </div>
+       </div>
+   </div>
+
+   <!-- REWARDS VIEW -->
+   <div id="view-rewards" class="page-view main-storefront" style="display: none; max-width:550px;">
+       <button class="back-btn" onclick="navigateTo('view-home')">← Go Back</button>
+       <div style="background:white; padding:35px; border-radius:16px; text-align:center; box-shadow:0 4px 15px rgba(0,0,0,0.05);">
+           <h2>Prepo Rewards Vault</h2>
+           <div style="font-size:14px; color:#64748b;">TOTAL CASHBACK WALLET</div>
+           <div style="font-size:42px; font-weight:bold; color:#10B981; margin:5px 0;" id="wallet-display">₹0.00</div>
+       </div>
+   </div>
+
+   <!-- APP NAVIGATION BAR -->
+   <nav class="bottom-nav" id="app-navigation-bar" style="display: none;">
+       <button class="nav-item active" onclick="navigateTo('view-home')">
+           <span class="icon">🏠</span><span>Home</span>
+       </button>
+       <button class="nav-item" onclick="triggerCartNavigationFallback()">
+           <span class="icon">🛒</span><span>Cart (<span id="cart-nav-count">0</span>)</span>
+       </button>
+       <button class="nav-item" onclick="navigateTo('view-rewards')">
+           <span class="icon">🎁</span><span>Rewards</span>
+       </button>
+       <button class="nav-item" onclick="navigateTo('view-tracking')">
+           <span class="icon">📊</span><span>Track</span>
+       </button>
+   </nav>
+
+   <script>
+       // Catalog Database Expansion containing precisely 20 high-quality book elements
+       const booksDataset = [
+           { id: 1, title: "1984 (Modern Classic)", author: "George Orwell", price: 350, img: "https://images.unsplash.com/photo-1629088487122-c2bf87413fbc?q=80&w=400" },
+           { id: 2, title: "Iron Flame (The Empyrean Stack)", author: "Rebecca Yarros", price: 899, img: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=400" },
+           { id: 3, title: "The Midnight Library", author: "Matt Haig", price: 420, img: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=400" },
+           { id: 4, title: "Atomic Habits", author: "James Clear", price: 550, img: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=400" },
+           { id: 5, title: "A Court of Thorns and Roses", author: "Sarah J. Maas", price: 699, img: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=400" },
+           { id: 6, title: "The Silent Patient", author: "Alex Michaelides", price: 380, img: "https://images.unsplash.com/photo-1610116306796-6ebd30d773c6?q=80&w=400" },
+           { id: 7, title: "Yellowface Masterpiece", author: "R.F. Kuang", price: 799, img: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=400" },
+           { id: 8, title: "Tomorrow & Tomorrow & Tomorrow", author: "Gabrielle Zevin", price: 820, img: "https://images.unsplash.com/photo-1495640388908-05fa85288e61?q=80&w=400" },
+           { id: 9, title: "Lessons in Chemistry", author: "Bonnie Garmus", price: 650, img: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=400" },
+           { id: 10, title: "Happy Place Edition", author: "Emily Henry", price: 499, img: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?q=80&w=400" },
+           { id: 11, title: "The Creative Act", author: "Rick Rubin", price: 1150, img: "https://images.unsplash.com/photo-1541963463532-d68292c34b19?q=80&w=400" },
+           { id: 12, title: "Pride and Prejudice", author: "Jane Austen", price: 399, img: "https://images.unsplash.com/photo-1474932430478-367db2683dac?q=80&w=400" },
+           { id: 13, title: "The Great Gatsby", author: "F. Scott Fitzgerald", price: 299, img: "https://images.unsplash.com/photo-1511100891022-6a0904f75d8c?q=80&w=400" },
+           { id: 14, title: "To Kill a Mockingbird", author: "Harper Lee", price: 450, img: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?q=80&w=400" },
+           { id: 15, title: "Brave New World Anthology", author: "Aldous Huxley", price: 480, img: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=400" },
+           { id: 16, title: "Meditations", author: "Marcus Aurelius", price: 320, img: "https://images.unsplash.com/photo-1544947950-fa07a98d237f?q=80&w=400" },
+           { id: 17, title: "The Alchemist Journey", author: "Paulo Coelho", price: 299, img: "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?q=80&w=400" },
+           { id: 18, title: "Dune Chronicle Vol 1", author: "Frank Herbert", price: 699, img: "https://images.unsplash.com/photo-1589829085413-56de8ae18c73?q=80&w=400" },
+           { id: 19, title: "Sapiens Memoir Narrative", author: "Yuval Noah Harari", price: 599, img: "https://images.unsplash.com/photo-1610116306796-6ebd30d773c6?q=80&w=400" },
+           { id: 20, title: "Thinking, Fast and Slow", author: "Daniel Kahneman", price: 620, img: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=400" }
+       ];
+
+       // App States
+       let activeUser = "Reader";
+       let userMobileNumber = "-";
+       let userPermanentAddress = "-";
+       let userDob = "";
+       let activeCartItem = null;
+       let cumulativeCashback = 0.00;
+
+       // Clone Custom Standing Book Logo Template to Nodes
+       const logoMarkup = document.getElementById('prepo-group-hands-logo').content;
+       document.getElementById('login-brand-logo').appendChild(logoMarkup.cloneNode(true));
+       document.getElementById('header-brand-logo').appendChild(logoMarkup.cloneNode(true));
+
+       // Initialize floating items background animation frame
+       const bubbleContainer = document.getElementById('bubble-bg');
+       for (let i = 0; i < 20; i++) {
+           let el = document.createElement('div');
+           if (i % 2 === 0) {
+               el.className = 'bubble';
+               el.style.width = el.style.height = `${Math.random() * 30 + 20}px`;
+           } else {
+               el.className = 'floating-book';
+               el.innerText = "📖";
+           }
+           el.style.left = `${Math.random() * 100}%`;
+           el.style.animationDelay = `${Math.random() * 8}s`;
+           el.style.animationDuration = `${Math.random() * 5 + 7}s`;
+           bubbleContainer.appendChild(el);
+       }
+
+       // Generate & Populate Book Catalog
+       const gridBox = document.getElementById('book-grid');
+       booksDataset.forEach(book => {
+           gridBox.innerHTML += `
+               <div class="product-card" data-title="${book.title}" data-author="${book.author}">
+                   <div class="img-container"><img src="${book.img}" alt="book item cover page art"></div>
+                   <h3>${book.title}</h3>
+                   <p class="author">by ${book.author}</p>
+                   <p class="price">₹${book.price}.00</p>
+                   <button class="btn-primary" onclick="buyTrackAction('${book.title}', ${book.price})">Add to Cart</button>
+               </div>
+           `;
+       });
+
+       // Live Filter System Layout
+       document.getElementById('search-bar').addEventListener('input', function(e) {
+           let query = e.target.value.toLowerCase();
+           document.querySelectorAll('.product-card').forEach(card => {
+               let match = card.getAttribute('data-title').toLowerCase().includes(query) || 
+                           card.getAttribute('data-author').toLowerCase().includes(query);
+               card.style.display = match ? 'flex' : 'none';
+           });
+       });
+
+       // Form Processing Hook
+       document.getElementById('login-form').addEventListener('submit', function(e){
+           e.preventDefault();
+           activeUser = document.getElementById('username').value;
+           userMobileNumber = document.getElementById('mobile').value;
+           userPermanentAddress = document.getElementById('perm-address').value;
+           userDob = document.getElementById('dob').value;
+           
+           document.getElementById('address').value = userPermanentAddress;
+           
+           // Apply payload variables directly inside account ledger panel nodes
+           document.getElementById('profile-card-name').innerText = activeUser;
+           document.getElementById('profile-card-phone').innerText = userMobileNumber;
+           document.getElementById('profile-card-address').innerText = userPermanentAddress;
+           
+           if(userDob) {
+               document.getElementById('profile-card-dob').innerText = userDob;
+               document.getElementById('profile-card-dob').style.color = "#333333";
+               document.getElementById('profile-card-dob').style.fontStyle = "normal";
+           } else {
+               document.getElementById('profile-card-dob').innerText = "Not Provided";
+               document.getElementById('profile-card-dob').style.color = "#718096";
+               document.getElementById('profile-card-dob').style.fontStyle = "italic";
+           }
+
+           document.getElementById('welcome-heading').innerText = `Hi, ${activeUser}!`;
+           document.getElementById('app-navigation-bar').style.display = 'flex';
+           navigateTo('view-home');
+       });
+
+       // Router Navigation Configs Mapping Core
+       function navigateTo(targetViewId) {
+           document.querySelectorAll('.page-view').forEach(view => view.style.display = 'none');
+           document.getElementById(targetViewId).style.display = 'block';
+           
+           if(targetViewId === 'view-checkout') {
+               document.body.style.backgroundColor = '#E0F2FE';
+           } else if(targetViewId === 'view-account') {
+               document.body.style.backgroundColor = '#E8F5E9';
+           } else if(targetViewId === 'view-login') {
+               document.body.style.backgroundColor = '#FFF0F3';
+           } else {
+               document.body.style.backgroundColor = '#FFE5EC';
+           }
+       }
+
+       function triggerCartNavigationFallback() {
+           if(activeCartItem) { navigateTo('view-checkout'); } 
+           else { alert('Your shopping cart is empty! Select a book first.'); }
+       }
+
+       function buyTrackAction(title, cost) {
+           activeCartItem = { title, cost };
+           document.getElementById('cart-nav-count').innerText = "1";
+           document.getElementById('checkout-summary').innerText = `Selected Book: ${title} | Payable Amount: ₹${cost}.00`;
+           navigateTo('view-checkout');
+       }
+
+       document.getElementById('checkout-form').addEventListener('submit', function(e){
+           e.preventDefault();
+           document.getElementById('track-order-id').innerText = '#PRP-' + Math.floor(10000 + Math.random() * 90000);
+           
+           let generatedCashback = (Math.random() * 5 + 2).toFixed(2);
+           cumulativeCashback += parseFloat(generatedCashback);
+           document.getElementById('wallet-display').innerText = `₹${cumulativeCashback.toFixed(2)}`;
+           
+           document.getElementById('instant-reward-zone').innerHTML = `
+               <div class="reward-popup">
+                   <h3>💸 Instant Cashback Credited!</h3>
+                   <p>A gift value of <strong>₹${generatedCashback}</strong> was added directly into your wallet balance registry.</p>
+               </div>`;
+           
+           activeCartItem = null;
+           document.getElementById('cart-nav-count').innerText = "0";
+           navigateTo('view-tracking');
+       });
+   </script>
+</body>
+</html>
